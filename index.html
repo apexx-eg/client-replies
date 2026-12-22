@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4B2FD6">
+<title>مساعد ردود العملاء · Apex.X</title>
+<meta name="description" content="الصق رسالة العميل واختار الموقف، وخد رد جاهز بالمصري تبعته زي ما هو.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%234B2FD6'/><text x='32' y='45' font-size='34' font-family='sans-serif' fill='white' text-anchor='middle'>✦</text></svg>">
+<style>
+:root{
+  --bg:#F5F5FB;
+  --card:#FFFFFF;
+  --ink:#15142A;
+  --muted:#6B6980;
+  --line:#E8E5F3;
+  --brand:#4B2FD6;
+  --brand-2:#FF7A59;
+  --ok:#0F7B52;
+  --radius:20px;
+  --shadow:0 10px 30px rgba(30,22,80,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);
+  line-height:1.7;-webkit-font-smoothing:antialiased;
+  padding-bottom:32px;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* ===== header ===== */
+header{
+  background:linear-gradient(155deg,#3A22C9 0%,#5B3BE8 38%,#8B4DF0 68%,#FF7A59 138%);
+  color:#fff;padding:20px 0 54px;border-radius:0 0 28px 28px;
+  position:relative;overflow:hidden;isolation:isolate;
+}
+header:before,header:after{content:"";position:absolute;border-radius:50%;z-index:-1}
+header:before{width:250px;height:250px;background:rgba(255,255,255,.12);top:-120px;left:-70px}
+header:after{width:180px;height:180px;background:rgba(255,255,255,.09);bottom:-95px;right:-45px}
+.brandline{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.2px}
+.mark{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;
+  font-size:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}
+header h1{font-size:27px;line-height:1.35;margin:16px 0 8px;font-weight:800;letter-spacing:-.5px}
+header p{margin:0;opacity:.93;font-size:14.5px;max-width:30ch;line-height:1.7}
+.hstats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.hstat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:999px;
+  padding:5px 12px;font-size:12px;font-weight:600}
+
+/* ===== cards ===== */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-top:-30px;box-shadow:var(--shadow);position:relative;z-index:2;
+}
+.card + .card{margin-top:14px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
+.card-title h2{font-size:16.5px;margin:0;font-weight:800;letter-spacing:-.2px}
+.card-sub{margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+label.field{display:block;font-size:13px;font-weight:700;margin:0 0 7px;color:#3A3850}
+textarea,input[type=text],input[type=password],select{
+  width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);
+  background:#FBFAFF;border:1.5px solid var(--line);border-radius:14px;
+  padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;
+}
+textarea{min-height:118px;resize:vertical;line-height:1.7}
+textarea:focus,input:focus,select:focus{border-color:#B9AAFF;background:#fff;box-shadow:0 0 0 4px rgba(75,47,214,.08)}
+::placeholder{color:#A5A2B8}
+
+/* chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{
+  border:1.5px solid var(--line);background:#fff;color:#3A3850;border-radius:999px;
+  padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.chip:active{transform:scale(.97)}
+.chip.on{background:#EFEBFF;border-color:#C7B7FF;color:var(--brand);box-shadow:0 0 0 3px rgba(75,47,214,.07)}
+.chip .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand-2);margin-inline-start:6px;vertical-align:middle}
+
+/* details grid */
+details.more{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+details.more summary{
+  list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--brand);
+  display:flex;align-items:center;gap:6px;padding:2px 0;
+}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:after{content:"＋";font-size:13px;opacity:.7}
+details.more[open] summary:after{content:"−"}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid2 .full{grid-column:1/-1}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+
+/* tone segmented */
+.seg{display:flex;gap:6px;background:#F4F2FC;border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:6px}
+.seg button{
+  flex:1;border:0;background:transparent;border-radius:11px;padding:9px 4px;font-family:inherit;
+  font-size:13px;font-weight:700;color:#5C5975;cursor:pointer;transition:all .15s;
+}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(30,22,80,.09)}
+
+/* primary action */
+.go{
+  width:100%;margin-top:16px;border:0;border-radius:15px;padding:15px;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#4B2FD6,#7B45EE 60%,#FF7A59 160%);
+  box-shadow:0 10px 24px rgba(75,47,214,.28);transition:transform .12s,box-shadow .12s;
+}
+.go:active{transform:scale(.985);box-shadow:0 6px 16px rgba(75,47,214,.18)}
+.go[disabled]{opacity:.65;cursor:default;box-shadow:none}
+.gohint{text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px}
+
+/* ===== output ===== */
+.out{display:none}
+.out.show{display:block;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.badge{
+  font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+  background:#F1EEFF;color:var(--brand);border:1px solid #DDD4FF;white-space:nowrap;
+}
+.badge.ai{background:#EAFBF3;color:var(--ok);border-color:#BFEBD7}
+.bubble{
+  background:#F3F1FE;border:1px solid #E2DBFF;border-radius:16px 16px 16px 4px;
+  padding:14px 15px;font-size:14.5px;line-height:1.85;white-space:pre-wrap;word-wrap:break-word;
+  margin-top:10px;
+}
+.bubble:empty{display:none}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.meta span{background:#F7F6FD;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts button{
+  flex:1;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:12px 8px;
+  font-family:inherit;font-size:14px;font-weight:700;color:#3B3852;cursor:pointer;transition:all .15s;
+}
+.acts button:active{transform:scale(.98)}
+.acts button.primary{background:#15142A;border-color:#15142A;color:#fff}
+.acts button.ghost{background:#F7F6FD}
+.acts button[disabled]{opacity:.55}
+.errbox,.okbox{margin-top:12px;font-size:12.5px;line-height:1.65;border-radius:12px;padding:10px 12px;word-break:break-word}
+.errbox{color:#8A1C1C;background:#FFF3F3;border:1px solid #FFD9D9}
+.okbox{color:#0F5132;background:#F0FFF6;border:1px solid #C8F0DA}
+.errbox .raw{direction:ltr;text-align:left;display:block;margin-top:4px;font-size:11.5px;opacity:.85}
+.empty{
+  text-align:center;color:var(--muted);font-size:13px;padding:18px 10px;border:1px dashed var(--line);
+  border-radius:14px;margin-top:10px;background:#FBFAFF;line-height:1.7;
+}
+
+/* footer */
+.foot{margin-top:20px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
+.foot button{background:none;border:0;color:var(--brand);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px}
+.foot .sep{opacity:.4;margin:0 4px}
+
+/* toast */
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+  background:#15142A;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* dialog */
+dialog{border:0;border-radius:22px;padding:0;width:min(430px,92vw);background:#fff;color:var(--ink);
+  box-shadow:0 30px 80px rgba(20,19,34,.3)}
+dialog::backdrop{background:rgba(20,19,34,.45)}
+.dlg{padding:20px}
+.dlg h3{margin:0 0 4px;font-size:17px}
+.dlg p{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.dlg .row{display:flex;gap:8px;margin-top:12px}
+.dlg .row button{flex:1;border-radius:12px;padding:11px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  border:1.5px solid var(--line);background:#fff;color:#3B3852}
+.dlg .row button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.dlg .row button.link{background:none;border:0;color:var(--muted);font-weight:600;font-size:13px}
+@media(max-width:360px){
+  .grid2{grid-template-columns:1fr}
+  header h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brandline"><span class="mark">✦</span> Apex.X</div>
+    <h1>مساعد ردود العملاء</h1>
+    <p>الصق رسالة العميل، اختار الموقف، وخد رد جاهز بالمصري تبعته زي ما هو.</p>
+    <div class="hstats">
+      <span class="hstat">٧ مواقف جاهزة</span>
+      <span class="hstat">بيشتغل من غير مفتاح</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="cardInput">
+    <div class="card-title">
+      <h2>رسالة العميل</h2>
+      <span class="badge" id="autoBadge" style="display:none">موقف متوقع</span>
+    </div>
+    <p class="card-sub">انسخ اللي العميل كتبه على واتساب والصقه هنا. لو الرسالة فاضية، اكتب انت الموقف اللي عايز ترد عليه.</p>
+    <textarea id="msg" placeholder="مثال: أستاذ عبد الرحمن، الموقع لسه مش جاهز؟ أنا محتاجه الأسبوع ده ومش عارف أدفع الباقي قبل ما أشوفه."></textarea>
+
+    <label class="field" style="margin-top:14px">الموقف</label>
+    <div class="chips" id="chips"></div>
+
+    <details class="more">
+      <summary>تفاصيل المشروع (اختياري — بيخلي الرد أدق)</summary>
+      <div class="grid2">
+        <div><label class="field" for="fName">اسم العميل</label><input id="fName" type="text" placeholder="محمد"></div>
+        <div><label class="field" for="fProject">نوع المشروع</label><input id="fProject" type="text" placeholder="موقع مطعم"></div>
+        <div><label class="field" for="fPrice">السعر (جنيه)</label><input id="fPrice" type="text" inputmode="numeric" placeholder="2000"></div>
+        <div><label class="field" for="fTime">مدة التسليم</label><input id="fTime" type="text" placeholder="٥ أيام"></div>
+      </div>
+      <div class="hint">التطبيق مش بيفترض أسعار ولا مواعيد. اللي تكتبه هنا هو اللي هيظهر في الرد.</div>
+    </details>
+
+    <label class="field" style="margin-top:14px">نبرة الرد</label>
+    <div class="seg" id="seg">
+      <button data-tone="normal" class="on">عادي</button>
+      <button data-tone="formal">رسمي</button>
+      <button data-tone="short">مختصر</button>
+    </div>
+
+    <button class="go" id="go">اكتب الرد</button>
+    <div class="gohint" id="goHint">شغال من غير مفتاح — قوالب جاهزة بالمصري</div>
+  </section>
+
+  <section class="card out" id="cardOut">
+    <div class="card-title">
+      <h2>الرد الجاهز</h2>
+      <span class="badge" id="srcBadge">قوالب</span>
+    </div>
+    <div class="bubble" id="reply"></div>
+    <div class="meta" id="meta"></div>
+    <div class="acts">
+      <button class="primary" id="copy">انسخ الرد</button>
+      <button class="ghost" id="again">رد تاني</button>
+    </div>
+    <div id="outNotes"></div>
+  </section>
+
+  <div class="foot">
+    <button id="openKey">إعدادات مفتاح Gemini</button>
+    <span class="sep">·</span>
+    <span>Apex.X</span>
+  </div>
+</main>
+
+<dialog id="dlgKey">
+  <div class="dlg">
+    <h3>مفتاح Gemini (اختياري)</h3>
+    <p>من غير مفتاح التطبيق شغال عادي بالقوالب. لو حطيت مفتاحك، الردود تطلع من Gemini وتبقى مخصوصة لرسالة العميل.</p>
+    <label class="field" for="key">المفتاح</label>
+    <input id="key" type="password" placeholder="AQ." autocomplete="off" spellcheck="false" dir="ltr">
+    <div class="hint">المفتاح الجديد من AI Studio بيبدأ بـ AQ. وطوله ٥٣ حرف — انسخه بزرار Copy key من صفحة المفتاح نفسه، لأن القايمة بتوريه مختصر. المفتاح بيتخزن على تليفونك بس.</div>
+    <div id="keyNotes"></div>
+    <div class="row">
+      <button id="saveKey" class="primary">احفظ</button>
+      <button id="testKey">اختبر المفتاح</button>
+    </div>
+    <div class="row">
+      <button id="clearKey" class="link">امسح المفتاح</button>
+      <button id="closeKey" class="link">إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+
+/* ================= المواقف ================= */
+var SCEN = [
+  {id:"price",   label:"سؤال عن السعر",  keys:["بكام","كام","سعر","السعر","أسعار","تكلفة","تكلفه","ميزانية","ميزانيه","price","cost","رخيص","غالي","دفع كام"]},
+  {id:"changes", label:"عايز تعديلات",   keys:["تعديل","تعديلات","أغير","اغير","غير","مش عاجبني","مش عاجبنى","أزود","ازود","الوان","ألوان","لون","صور","نص","تغيير","عدل","edit","change"]},
+  {id:"delay",   label:"تأخير",          keys:["امتى","إمتى","فين","متأخر","متاخر","لسه","باقي كتير","خلص","خلصت","ميعاد","deadline","اتأخرت","اتأخر"]},
+  {id:"apology", label:"اعتذار",         keys:["زعلان","معلش","اسف","آسف","مش راضي","مش راضى","غلط","خطأ","خطا","مشكلة","مشكله","سيء","وحش"]},
+  {id:"payment", label:"متابعة الدفع",   keys:["دفع","دفعت","فلوس","مقدم","الباقي","الباقى","حساب","فودافون","انستاباي","instapay","تحويل","محفظة","محفظه"]},
+  {id:"close",   label:"إقفال الاتفاق",  keys:["موافق","تمام","نبدأ","نبدا","اتفقنا","خلاص","متفقين","يلا","اوك","أوك","ok","yes","ابدا"]},
+  {id:"general", label:"رد عام",         keys:[]}
+];
+
+/* ================= الردود ================= */
+/* كل موقف بيرجّع ٣ نسخ. النبرة والتحية بتتظبط برة. */
+var REPLIES = {
+
+  price:function(c){
+    var prj = c.project ? c.project : "الموقع";
+    if(!c.price) return [
+      "السعر بيتحدد على حسب عدد الصفحات والتفاصيل اللي محتاجها. قولّي " + prj + " يكون كام صفحة وإيه اللي محتاج يبقى فيه، وأنا أبعتلك رقم واضح ومكتوب قبل ما نبدأ.",
+      "مش عايز أقولك رقم وأغيّره بعدين، عشان كده محتاج أعرف حاجتين: عدد الصفحات، وهل محتاج حجز أو دفع أونلاين. قولّي دول وأنا أرد عليك بسعر نهائي.",
+      "السعر بيعتمد على الشغل نفسه. لو تبعتلي مثال لموقع عاجبك أو تكتبلي الصفحات اللي محتاجها، أقولك الرقم بالظبط."
+    ];
+    return [
+      "بالنسبة للسعر، " + prj + " بيعمل " + c.price + " جنيه. السعر شامل التصميم والبرمجة ونسخة بتشتغل على الموبايل والكمبيوتر، ومش بيزيد بعد ما نتفق على التفاصيل.",
+      prj + " بـ" + c.price + " جنيه. لو الميزانية أقل من كده، قولّي الرقم اللي في دماغك وأنا أشوف نسخة أصغر تناسبك — المهم إن الشغل يطلع نضيف.",
+      "السعر " + c.price + " جنيه. نص المبلغ قبل ما نبدأ والباقي وقت التسليم، وأوريك نسخة قبل النهاية تعدّل فيها اللي تحبه."
+    ];
+  },
+
+  changes:function(c){
+    return [
+      "التعديلات اللي طلبتها مفهومة ومش مشكلة. الألوان والصور والنصوص بعملها على حسابي في نفس الشغل. لو التعديل كبير وبيغيّر شكل الموقع، بقولك التكلفة والوقت قبل ما أبدأ.",
+      "تمام، هعمل التعديلات دي. لو تقدر تبعتلي صورة أو لينك لموقع عاجبك، هيوفر وقت كبير عليّا وعليك ويطلع الشكل من أول مرة.",
+      "استلمت ملاحظاتك. هبدأ في التعديل وأوريك النسخة الجديدة قبل ما نكمل. لو فيه حاجة تانية لاحظتها ابعتها في نفس الرسالة عشان أعملها مرة واحدة."
+    ];
+  },
+
+  delay:function(c){
+    var t = c.time ? c.time : "كام يوم";
+    return [
+      "معلش على التأخير. الشغل لسه ماشي ومحتاج " + t + " كمان عشان يطلع بالشكل اللي يستاهل. أول ما يبقى جاهز هبعتلك اللينك على طول.",
+      "آسف على الإطالة. الشغل واخد وقت أكتر من اللي قلت عليه، ومش عايز أبعتهولك ناقص. فاضل " + t + " وأكون خلصت.",
+      "عارف إنك مستني، ومتفق معاك إن ده طول. خليني أقولك بالظبط: فاضل " + t + " والشغل يبقى جاهز. لو محتاج حاجة تظهر بسرعة قبل كده، أقدر أرفعلك نسخة مبدئية تشوفها."
+    ];
+  },
+
+  apology:function(c){
+    return [
+      "أنا آسف على اللي حصل، ده مش الشكل اللي المفروض يوصلك بيه. هصلحه على حسابي وهبعتلك النسخة المظبوطة.",
+      "معلش، الغلط غلطي وأنا مسؤول عنه. قولّي إيه اللي مش عاجبك بالظبط وأنا أظبطه في أقرب وقت.",
+      "أتفق معاك إن ده مش مقبول، وآسف عليه. مش هبرر، هصلحه وأوريك النتيجة."
+    ];
+  },
+
+  payment:function(c){
+    var rest = c.price ? c.price : "المبلغ المتفق عليه";
+    return [
+      "عايز أطمن على موضوع الدفعة. فاضل " + rest + " من الاتفاق، ولو فيه أي ظرف دلوقتي قولّي وأنا أظبط معاك الميعاد.",
+      "معلش على الإزعاج، بس محتاج أتكلم معاك في حساب الشغل. الباقي " + rest + ". تحب أبعتلك رقم المحفظة أو انستاباي؟",
+      "الباقي " + rest + "، ومحتاجه عشان أقدر أكمّل الشغل من غير توقف. لو تحب نقسمه على مرتين، مفيش مشكلة."
+    ];
+  },
+
+  close:function(c){
+    var prj = c.project ? c.project : "الموقع";
+    var money = c.price ? " بـ" + c.price + " جنيه" : "";
+    var tm = c.time ? "، والتسليم في " + c.time : "";
+    return [
+      "تمام، نتفق كده: " + prj + money + tm + ". نص المبلغ قبل ما نبدأ والباقي وقت التسليم. لو موافق، ابعتلي اسم النشاط وصور المكان واللوجو لو موجود، وأنا أبدأ.",
+      "خلاص، متفقين على " + prj + money + ". هبدأ وأبعتلك أول نسخة" + (c.time ? " خلال " + c.time : " في أقرب وقت") + " تشوفها وتقولي رأيك قبل ما نكمل.",
+      "يسعدني نبدأ. الخطوة الجاية بسيطة: تبعتلي اللوجو لو موجود، وصور المكان، والنصوص اللي عايزها. وأنا أظبط الباقي."
+    ];
+  },
+
+  general:function(c){
+    var prj = c.project ? c.project : "موقع";
+    return [
+      "أنا عبد الرحمن، بعمل مواقع للناس. قولّي نوع نشاطك وإيه اللي محتاجه في " + prj + "، وأنا أشرحلك الخطوات والوقت والسعر من غير أي التزام.",
+      "وصلتني رسالتك. أقدر أساعدك، ومحتاج أعرف حاجتين بس: نوع النشاط، وهل عندك لوجو وصور جاهزة ولا نبدأ من الصفر.",
+      "أهلاً بيك. لو تبعتلي فكرة سريعة عن الشغل اللي محتاجه، أرد عليك بتفصيل واضح: إيه اللي ممكن نعمله، وكم يستغرق."
+    ];
+  }
+};
+
+/* ================= نبرة ================= */
+function greet(c){
+  var n = c.name ? (c.tone === "formal" ? "يا أستاذ " + c.name : "يا " + c.name) : "";
+  if(c.tone === "formal") return n ? "السلام عليكم " + n + "،" : "السلام عليكم،";
+  return n ? "أهلاً " + n + "،" : "أهلاً،";
+}
+function closingFor(i){ return ["تحت أمرك في أي وقت.","لو محتاج توضيح في أي حاجة، أنا موجود.","تحت أمرك."][i % 3]; }
+
+/* ================= كشف الموقف ================= */
+function norm(s){
+  return String(s || "")
+    .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/[\u064B-\u0652\u0640]/g,"")
+    .replace(/[٠-٩]/g,function(d){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+    .toLowerCase();
+}
+function detect(msg){
+  var t = norm(msg);
+  var best = null, bestScore = 0;
+  SCEN.forEach(function(s){
+    if(!s.keys.length) return;
+    var score = 0;
+    s.keys.forEach(function(k){ if(t.indexOf(norm(k)) > -1) score++; });
+    if(score > bestScore){ bestScore = score; best = s.id; }
+  });
+  return {id: best || "general", score: bestScore};
+}
+
+/* ================= استخراج تفاصيل من الرسالة ================= */
+function pickName(raw){
+  var m = String(raw||"");
+  var pats = [/يا\s*(?:أستاذ|استاذ|مهندس|م\.|د\.)?\s*([\u0600-\u06FF]{3,12})/,
+              /(?:أستاذ|استاذ|مهندس|م\.)\s*([\u0600-\u06FF]{3,12})/];
+  for(var i=0;i<pats.length;i++){
+    var x = m.match(pats[i]);
+    if(x && x[1] && !/^(لو|ممكن|عايز|محتاج|الموقع|الشغل|انا|أنا)$/.test(x[1])) return x[1];
+  }
+  return "";
+}
+function pickNumber(raw){
+  var t = norm(raw).replace(/[,٬]/g,"");
+  var m = t.match(/\b(\d{3,7})\b/);
+  if(!m) return "";
+  var n = parseInt(m[1],10);
+  return (n >= 200 && n <= 500000) ? String(n) : "";
+}
+function isAngry(raw){
+  var t = norm(raw);
+  return /زعلان|مش عاجبني|حرام|مش مقبول|استغرب|مش راضي|مش راضى|زفت|سيء|وحش|غلط|اتأخرت|متأخر/.test(t);
+}
+
+window.__engine = {SCEN:SCEN, REPLIES:REPLIES, greet:greet, closingFor:closingFor, detect:detect, pickName:pickName, pickNumber:pickNumber, isAngry:isAngry, norm:norm};
+})();
+(function(){
+"use strict";
+var E = window.__engine;
+var $ = function(id){ return document.getElementById(id); };
+var KEY_STORE = "apex_reply_key";
+var F_STORE = "apex_reply_fields";
+
+var state = {scen:"", auto:"", variant:0, tone:"normal", source:"", last:"", key:""};
+
+/* ---------- chips ---------- */
+var chipsEl = $("chips");
+E.SCEN.forEach(function(s){
+  var b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.dataset.id = s.id;
+  b.textContent = s.label;
+  b.addEventListener("click", function(){ setScen(s.id, true); });
+  chipsEl.appendChild(b);
+});
+function setScen(id, manual){
+  state.scen = id;
+  [].forEach.call(chipsEl.children, function(ch){
+    ch.classList.toggle("on", ch.dataset.id === id);
+    var dot = ch.querySelector(".dot");
+    if(ch.dataset.id === state.auto && !manual){
+      if(!dot){ dot = document.createElement("span"); dot.className = "dot"; ch.appendChild(dot); }
+    } else if(dot){ dot.remove(); }
+  });
+}
+
+/* ---------- fields ---------- */
+var FIELDS = ["fName","fProject","fPrice","fTime"];
+function readFields(){
+  return {name:$("fName").value.trim(), project:$("fProject").value.trim(),
+          price:$("fPrice").value.trim(), time:$("fTime").value.trim()};
+}
+function saveFields(){
+  try{ localStorage.setItem(F_STORE, JSON.stringify(readFields())); }catch(e){}
+}
+(function loadFields(){
+  try{
+    var d = JSON.parse(localStorage.getItem(F_STORE) || "{}");
+    FIELDS.forEach(function(f){ if(d[f.replace("f","").toLowerCase()]) $(f).value = d[f.replace("f","").toLowerCase()]; });
+    if(d.name) $("fName").value = d.name;
+    if(d.project) $("fProject").value = d.project;
+    if(d.price) $("fPrice").value = d.price;
+    if(d.time) $("fTime").value = d.time;
+    if(d.name || d.project || d.price || d.time) document.querySelector("details.more").open = true;
+  }catch(e){}
+})();
+FIELDS.forEach(function(f){ $(f).addEventListener("input", saveFields); });
+
+/* ---------- auto detect ---------- */
+var tId = null;
+$("msg").addEventListener("input", function(){
+  clearTimeout(tId);
+  tId = setTimeout(function(){
+    var raw = $("msg").value;
+    if(!raw.trim()){ state.auto = ""; $("autoBadge").style.display="none"; setScen(state.scen, true); return; }
+    var d = E.detect(raw);
+    state.auto = d.score ? d.id : "";
+    if(d.score){
+      $("autoBadge").style.display = "";
+      $("autoBadge").textContent = "موقف متوقع: " + label(d.id);
+      setScen(d.id, false);
+    } else {
+      $("autoBadge").style.display = "none";
+      setScen("general", false);
+    }
+    var nm = E.pickName(raw);
+    if(nm && !$("fName").value.trim()){ $("fName").value = nm; saveFields(); }
+  }, 320);
+});
+function label(id){ var s = E.SCEN.filter(function(x){ return x.id === id; })[0]; return s ? s.label : "رد عام"; }
+
+/* ---------- tone ---------- */
+[].forEach.call($("seg").children, function(b){
+  b.addEventListener("click", function(){
+    [].forEach.call($("seg").children, function(x){ x.classList.remove("on"); });
+    b.classList.add("on"); state.tone = b.dataset.tone;
+  });
+});
+
+/* ---------- build template reply ---------- */
+function buildTemplate(){
+  var f = readFields();
+  var msg = $("msg").value;
+  var id = state.scen || E.detect(msg).id;
+  if(!f.name){ var nm = E.pickName(msg); if(nm) f.name = nm; }
+  if(!f.price){ var n = E.pickNumber(msg); if(n && (id==="price"||id==="close"||id==="payment")) f.price = n; }
+  var c = {name:f.name, project:f.project, price:f.price, time:f.time, tone:state.tone, msg:msg};
+  var arr = (E.REPLIES[id] || E.REPLIES.general)(c);
+  var body = arr[state.variant % arr.length];
+  var out = [];
+  if(state.tone !== "short") out.push(E.greet(c));
+  if(E.isAngry(msg) && id !== "apology"){
+    out.push("أنا فاهم إن الموضوع مش مريح، ومتفق معاك إن ده مش اللي اتفقنا عليه.");
+  }
+  out.push(body);
+  if(state.tone === "formal") out.push(E.closingFor(state.variant));
+  return {text: out.join("\n"), scen:id, c:c};
+}
+
+/* ---------- gemini ---------- */
+var API = "https://generativelanguage.googleapis.com/v1beta/";
+var MODELS = ["gemini-3.8-flash","gemini-flash-latest","gemini-2.5-flash"];
+function errText(status, body){
+  var m = "";
+  try{ var j = JSON.parse(body); if(j.error){ m = j.error.message || ""; if(j.error.status) m += " (" + j.error.status + ")"; } }catch(e){}
+  if(!m) m = String(body||"").slice(0,200);
+  return status + " — " + m;
+}
+function apiCall(path, body, key, viaQuery){
+  var url = API + path, opt = {method: body ? "POST" : "GET", headers:{}};
+  if(viaQuery) url += (path.indexOf("?") > -1 ? "&" : "?") + "key=" + encodeURIComponent(key);
+  else opt.headers["x-goog-api-key"] = key;
+  if(body){ opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  return fetch(url, opt).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ var e = new Error(errText(r.status, t)); e.status = r.status; throw e; });
+    return r.json();
+  }).catch(function(err){
+    if(!viaQuery && !err.status) return apiCall(path, body, key, true);
+    throw err;
+  });
+}
+function withModel(fn){
+  var i = 0;
+  function next(){
+    if(i >= MODELS.length) return Promise.reject(new Error("مفيش موديل متاح"));
+    var m = MODELS[i++];
+    return fn(m).catch(function(err){ if(err && err.status === 404) return next(); throw err; });
+  }
+  return next();
+}
+function promptFor(scen, c, prev){
+  var toneTxt = {normal:"عادي وودود من غير مبالغة", formal:"رسمي ومحترم", short:"مختصر جداً على قد المطلوب"}[c.tone];
+  return "انت بتساعد شاب مصري اسمه عبد الرحمن، بيعمل مواقع للمحلات والمشاريع الصغيرة، يرد على عميل على واتساب.\n" +
+  "اكتب رد واتساب واحد جاهز للإرسال، بالعامية المصرية (مش فصحى)، بنبرة " + toneTxt + ".\n" +
+  "الرد ٢ إلى ٤ سطور قصيرة، بيدخل في الموضوع على طول. ممنوع إيموجي وممنوع مقدمات طويلة وممنوع شرح أو تعليق — ابعت نص الرد بس.\n" +
+  "الموقف: " + label(scen) + "\n" +
+  "رسالة العميل: «" + ($("msg").value.trim() || "مفيش رسالة، رد على الموقف") + "»\n" +
+  "تفاصيل: اسم العميل " + (c.name || "مش معروف") + "، نوع الشغل " + (c.project || "موقع") +
+  "، السعر " + (c.price ? c.price + " جنيه" : "مش متحدد") + "، مدة التسليم " + (c.time || "مش متحددة") + ".\n" +
+  "قواعد صارمة: متخترعش سعر ولا ميعاد مش مكتوب فوق. لو السعر مش متحدد، اسأل عن عدد الصفحات والتفاصيل بدل ما تقول رقم. متوعدش بحاجة مش مضمونة. لو العميل زعلان، ابدأ باعتذار قصير وحقيقي.\n" +
+  (prev ? "اعمل نسخة تانية مختلفة في الصياغة عن الرد ده: «" + prev + "»\n" : "");
+}
+function geminiReply(scen, c, prev){
+  var body = {contents:[{parts:[{text: promptFor(scen, c, prev)}]}],
+    generationConfig:{temperature:1.05, maxOutputTokens:800}};
+  return withModel(function(m){
+    return apiCall("models/" + m + ":generateContent", body, state.key);
+  }).then(function(d){
+    var txt = "";
+    try{ txt = d.candidates[0].content.parts.map(function(p){ return p.text || ""; }).join(""); }catch(e){ throw new Error("رد غير متوقع من جوجل"); }
+    txt = txt.trim().replace(/^["«»\s]+|["«»\s]+$/g, "");
+    if(!txt) throw new Error("جوجل رجّع رد فاضي");
+    return txt;
+  });
+}
+
+/* ---------- render ---------- */
+function showError(err){
+  $("outNotes").innerHTML = "";
+  var box = document.createElement("div");
+  box.className = "errbox";
+  box.appendChild(document.createTextNode("Gemini مردّش. الرد اللي تحت من القوالب وممكن تبعته عادي. رد جوجل:"));
+  var raw = document.createElement("span");
+  raw.className = "raw";
+  raw.textContent = (err && err.message) ? err.message : String(err);
+  box.appendChild(raw);
+  $("outNotes").appendChild(box);
+}
+function showOk(msg){
+  $("outNotes").innerHTML = "";
+  var box = document.createElement("div");
+  box.className = "okbox"; box.textContent = msg;
+  $("outNotes").appendChild(box);
+}
+function render(res, source){
+  state.last = res.text;
+  $("reply").textContent = res.text;
+  $("cardOut").classList.add("show");
+  var b = $("srcBadge");
+  b.textContent = source === "ai" ? "Gemini" : "قوالب";
+  b.className = "badge" + (source === "ai" ? " ai" : "");
+  var meta = $("meta");
+  meta.innerHTML = "";
+  var bits = [label(res.scen)];
+  if(res.c.name) bits.push("للعميل: " + res.c.name);
+  if(res.c.project) bits.push(res.c.project);
+  if(res.c.price) bits.push(res.c.price + " جنيه");
+  if(res.c.time) bits.push(res.c.time);
+  bits.forEach(function(t){ var s = document.createElement("span"); s.textContent = t; meta.appendChild(s); });
+  $("cardOut").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* ---------- actions ---------- */
+function run(useAi){
+  var res = buildTemplate();
+  state.source = "template";
+  $("outNotes").innerHTML = "";
+  render(res, "template");
+  if(useAi && state.key){
+    $("go").disabled = true; $("again").disabled = true;
+    $("goHint").textContent = "بيكتب بمفتاحك…";
+    geminiReply(res.scen, res.c, state.variant ? state.last : "")
+      .then(function(txt){
+        state.source = "ai";
+        render({text:txt, scen:res.scen, c:res.c}, "ai");
+        $("outNotes").innerHTML = "";
+      })
+      .catch(function(err){ showError(err); })
+      .then(function(){
+        $("go").disabled = false; $("again").disabled = false;
+        $("goHint").textContent = state.key ? "بيستخدم مفتاحك على Gemini" : "شغال من غير مفتاح — قوالب جاهزة بالمصري";
+      });
+  }
+}
+$("go").addEventListener("click", function(){
+  if(!$("msg").value.trim() && !state.scen) setScen("general", true);
+  state.variant = 0;
+  run(true);
+});
+$("again").addEventListener("click", function(){
+  state.variant++;
+  run(state.source === "ai");
+});
+$("copy").addEventListener("click", function(){
+  var t = state.last;
+  if(!t) return;
+  function done(){ toast("اتنسخ ✓"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done, fallback);
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = t; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("مش قادر ينسخ — علّم على النص وانسخه"); }
+    ta.remove();
+  }
+});
+var toastT = null;
+function toast(m){
+  var t = $("toast"); t.textContent = m; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+}
+
+/* ---------- key dialog ---------- */
+function keyType(k){
+  if(!k) return "";
+  if(/^AQ\./.test(k)) return "new";
+  if(/^AIza/.test(k)) return "old";
+  return "unknown";
+}
+function keyHint(){
+  var k = $("key").value.trim(), box = $("keyNotes");
+  box.innerHTML = "";
+  if(!k){ return; }
+  var t = keyType(k), s = document.createElement("div");
+  var len = k.length;
+  if(t === "new" || t === "old"){
+    s.className = "okbox";
+    s.textContent = (t === "new" ? "مفتاح من النوع الجديد (AQ.) — التطبيق بيدعمه." : "مفتاح قديم (AIza) — مدعوم برضه.") +
+      " الطول " + len + " حرف" + (len < 50 ? " — غالباً ناقص، انسخه من Copy key في صفحة المفتاح." : " ✓");
+    if(len < 50) s.className = "errbox";
+  } else {
+    s.className = "errbox";
+    s.textContent = "الشكل ده مش متوقع. المفاتيح بتبدأ بـ AQ. (الجديد) أو AIza (القديم).";
+  }
+  box.appendChild(s);
+}
+$("openKey").addEventListener("click", function(){
+  $("key").value = state.key;
+  $("keyNotes").innerHTML = "";
+  if(state.key) keyHint();
+  $("dlgKey").showModal();
+});
+$("closeKey").addEventListener("click", function(){ $("dlgKey").close(); });
+$("key").addEventListener("input", keyHint);
+$("saveKey").addEventListener("click", function(){
+  var k = $("key").value.trim();
+  state.key = k;
+  try{ k ? localStorage.setItem(KEY_STORE, k) : localStorage.removeItem(KEY_STORE); }catch(e){}
+  $("goHint").textContent = k ? "بيستخدم مفتاحك على Gemini" : "شغال من غير مفتاح — قوالب جاهزة بالمصري";
+  $("dlgKey").close();
+  toast(k ? "اتحفظ المفتاح على تليفونك" : "اتمسح المفتاح");
+});
+$("clearKey").addEventListener("click", function(){
+  state.key = ""; $("key").value = ""; $("keyNotes").innerHTML = "";
+  try{ localStorage.removeItem(KEY_STORE); }catch(e){}
+  $("goHint").textContent = "شغال من غير مفتاح — قوالب جاهزة بالمصري";
+  toast("اتمسح المفتاح");
+});
+$("testKey").addEventListener("click", function(){
+  var k = $("key").value.trim();
+  if(!k){ toast("الصق المفتاح الأول"); return; }
+  $("testKey").disabled = true;
+  var box = $("keyNotes"); box.innerHTML = "";
+  apiCall("models?pageSize=1", null, k)
+    .then(function(){ var s = document.createElement("div"); s.className = "okbox"; s.textContent = "المفتاح شغال ✓ جوجل قبله."; box.appendChild(s); })
+    .catch(function(err){ var s = document.createElement("div"); s.className = "errbox"; s.textContent = "جوجل رفض: " + err.message; box.appendChild(s); })
+    .then(function(){ $("testKey").disabled = false; });
+});
+
+/* ---------- init ---------- */
+try{ state.key = localStorage.getItem(KEY_STORE) || ""; }catch(e){}
+if(state.key) $("goHint").textContent = "بيستخدم مفتاحك على Gemini";
+setScen("general", false);
+})();
+</script>
+</body>
+</html>

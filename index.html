@@ -237,6 +237,7 @@ dialog::backdrop{background:rgba(20,19,34,.45)}
       <button class="primary" id="copy">انسخ الرد</button>
       <button class="ghost" id="again">رد تاني</button>
     </div>
+    <div class="hint" style="text-align:center">عدّل الرد قبل ما تبعته لو محتاج — ده مسودة جاهزة، مش كلام نهائي.</div>
     <div id="outNotes"></div>
   </section>
 
@@ -275,12 +276,13 @@ dialog::backdrop{background:rgba(20,19,34,.45)}
 var SCEN = [
   {id:"price",   label:"سؤال عن السعر",  keys:["بكام","كام","سعر","السعر","أسعار","تكلفة","تكلفه","ميزانية","ميزانيه","price","cost","رخيص","غالي","دفع كام"]},
   {id:"changes", label:"عايز تعديلات",   keys:["تعديل","تعديلات","أغير","اغير","غير","مش عاجبني","مش عاجبنى","أزود","ازود","الوان","ألوان","لون","صور","نص","تغيير","عدل","edit","change"]},
-  {id:"delay",   label:"تأخير",          keys:["امتى","إمتى","فين","متأخر","متاخر","لسه","باقي كتير","خلص","خلصت","ميعاد","deadline","اتأخرت","اتأخر"]},
-  {id:"apology", label:"اعتذار",         keys:["زعلان","معلش","اسف","آسف","مش راضي","مش راضى","غلط","خطأ","خطا","مشكلة","مشكله","سيء","وحش"]},
-  {id:"payment", label:"متابعة الدفع",   keys:["دفع","دفعت","فلوس","مقدم","الباقي","الباقى","حساب","فودافون","انستاباي","instapay","تحويل","محفظة","محفظه"]},
+  {id:"delay",   label:"تأخير",          keys:["امتى","إمتى","فين","متأخر","متاخر","لسه","باقي كتير","مش جاهز","جاهز","مستني","هيخلص","خلص","خلصت","ميعاد","deadline","اتأخرت","اتأخر","الأسبوع"]},
+  {id:"apology", label:"اعتذار",         keys:["زعلان","معلش","اسف","آسف","مش راضي","مش راضى","غلط","خطأ","خطا","مشكلة","مشكله","سيء","وحش","مش مقبول"]},
+  {id:"payment", label:"متابعة الدفع",   keys:["فاضل","دفع","ادفع","دفعت","فلوس","مقدم","الباقي","الباقى","حساب","فودافون","انستاباي","instapay","تحويل","محفظة","محفظه"]},
   {id:"close",   label:"إقفال الاتفاق",  keys:["موافق","تمام","نبدأ","نبدا","اتفقنا","خلاص","متفقين","يلا","اوك","أوك","ok","yes","ابدا"]},
   {id:"general", label:"رد عام",         keys:[]}
 ];
+var PRIORITY = ["apology","delay","changes","payment","price","close"];
 
 /* ================= الردود ================= */
 /* كل موقف بيرجّع ٣ نسخ. النبرة والتحية بتتظبط برة. */
@@ -326,11 +328,12 @@ var REPLIES = {
   },
 
   payment:function(c){
-    var rest = c.price ? c.price : "المبلغ المتفق عليه";
+    var rest = c.price ? "فاضل " + c.price + " جنيه من الاتفاق" : "فاضل باقي الحساب من الاتفاق";
+    var due = c.price ? "الباقي " + c.price + " جنيه" : "باقي الحساب لسه محتاج يتحوّل";
     return [
-      "عايز أطمن على موضوع الدفعة. فاضل " + rest + " من الاتفاق، ولو فيه أي ظرف دلوقتي قولّي وأنا أظبط معاك الميعاد.",
-      "معلش على الإزعاج، بس محتاج أتكلم معاك في حساب الشغل. الباقي " + rest + ". تحب أبعتلك رقم المحفظة أو انستاباي؟",
-      "الباقي " + rest + "، ومحتاجه عشان أقدر أكمّل الشغل من غير توقف. لو تحب نقسمه على مرتين، مفيش مشكلة."
+      "عايز أطمن على موضوع الدفعة. " + rest + "، ولو فيه أي ظرف دلوقتي قولّي وأنا أظبط معاك الميعاد.",
+      "معلش على الإزعاج، بس محتاج أتكلم معاك في حساب الشغل. " + due + ". تحب أبعتلك رقم المحفظة أو انستاباي؟",
+      due + "، ومحتاجه عشان أقدر أكمّل الشغل من غير توقف. لو تحب نقسمه على مرتين، مفيش مشكلة."
     ];
   },
 
@@ -373,24 +376,32 @@ function norm(s){
 }
 function detect(msg){
   var t = norm(msg);
-  var best = null, bestScore = 0;
+  var scores = {}, bestScore = 0;
   SCEN.forEach(function(s){
     if(!s.keys.length) return;
     var score = 0;
-    s.keys.forEach(function(k){ if(t.indexOf(norm(k)) > -1) score++; });
-    if(score > bestScore){ bestScore = score; best = s.id; }
+    s.keys.forEach(function(k){
+      var kk = norm(k);
+      if(kk && t.indexOf(kk) > -1) score += kk.length >= 4 ? 2 : 1;
+    });
+    scores[s.id] = score;
+    if(score > bestScore) bestScore = score;
   });
-  return {id: best || "general", score: bestScore};
+  if(!bestScore) return {id:"general", score:0};
+  var hit = PRIORITY.filter(function(id){ return scores[id] === bestScore; })[0];
+  return {id: hit || "general", score: bestScore};
 }
 
 /* ================= استخراج تفاصيل من الرسالة ================= */
 function pickName(raw){
   var m = String(raw||"");
+  var two = m.match(/عبد\s*الرحمن/);
+  if(two) return "عبد الرحمن";
   var pats = [/يا\s*(?:أستاذ|استاذ|مهندس|م\.|د\.)?\s*([\u0600-\u06FF]{3,12})/,
               /(?:أستاذ|استاذ|مهندس|م\.)\s*([\u0600-\u06FF]{3,12})/];
   for(var i=0;i<pats.length;i++){
     var x = m.match(pats[i]);
-    if(x && x[1] && !/^(لو|ممكن|عايز|محتاج|الموقع|الشغل|انا|أنا)$/.test(x[1])) return x[1];
+    if(x && x[1] && !/^(لو|ممكن|عايز|محتاج|الموقع|الشغل|انا|أنا|عبد|الرحمن|باشا|فندم)$/.test(x[1])) return x[1];
   }
   return "";
 }
